@@ -2,3 +2,9 @@
 node_modules/
 __pycache__/
 *.log
+instance/ 
+uploads/ 
+.vscode/ 
+*.db 
+*.bak.py 
+config.py 
