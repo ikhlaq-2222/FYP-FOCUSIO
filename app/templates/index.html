@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Focusio  AI Productivity</title>
+<link rel="stylesheet" href="static/style.css">
+<link rel="manifest" href="/manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<link rel="stylesheet" href="static/main.css">
+</head>
+<body>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+{% include 'components/auth-screen.html' %}
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+  <div class="sb-backdrop" id="sb-backdrop" onclick="closeSB()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+      Focusio
+    </div>
+    <div class="sb-scroll">
+      <div class="sb-section">Main</div>
+      <button class="nav-item active" id="nav-dashboard" onclick="gotoPage('dashboard')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+      </button>
+      <button class="nav-item" id="nav-tasks" onclick="gotoPage('tasks')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks
+        <span class="nav-badge" id="tasks-badge" style="display:none"></span>
+      </button>
+      <button class="nav-item" id="nav-reminders" onclick="gotoPage('reminders')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>Reminders
+        <span class="nav-badge" id="rem-badge" style="display:none"></span>
+      </button>
+      <button class="nav-item" id="nav-calendar" onclick="gotoPage('calendar')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar
+      </button>
+      <button class="nav-item" id="nav-notes" onclick="gotoPage('notes')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Notes
+      </button>
+      <button class="nav-item" id="nav-files" onclick="gotoPage('files')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>Files
+      </button>
+      <button class="nav-item" id="nav-contacts" onclick="gotoPage('contacts')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Contacts
+      </button>
+      <button class="nav-item" id="nav-finance" onclick="gotoPage('finance')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Finance
+      </button>
+      <div class="sb-section">Focus & AI</div>
+      <button class="nav-item" id="nav-focus" onclick="gotoPage('focus')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Focus Timer
+      </button>
+      <button class="nav-item" id="nav-ai" onclick="gotoPage('ai')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>AI Assistant
+      </button>
+      <button class="nav-item" id="nav-chatbot" onclick="gotoPage('chatbot')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Chatbot
+      </button>
+      <button class="nav-item" id="nav-faq" onclick="gotoPage('faq')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>FAQ
+      </button>
+      <div class="sb-section">Account</div>
+      <button class="nav-item" id="nav-settings" onclick="gotoPage('settings')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+      </button>
+      <div id="admin-nav-wrap" style="display:none">
+        <button class="nav-item" id="nav-admin" onclick="gotoPage('admin')">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Admin Panel
+        </button>
+      </div>
+    </div>
+    <div class="sb-footer">
+      <div class="user-chip" onclick="gotoPage('settings')">
+        <div class="u-avatar" id="sb-avatar">U</div>
+        <div class="u-info">
+          <div class="u-name" id="sb-uname">User</div>
+          <div class="u-email" id="sb-email">user@focusio</div>
+        </div>
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;color:var(--text3);flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="btn-icon mobile-menu-btn" onclick="toggleSB()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+      <div class="topbar-actions">
+        <button class="btn btn-sm btn-secondary" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">
+          <svg id="theme-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+        <div class="notif-wrap">
+          <button class="btn-icon" onclick="toggleNotif()" title="Notifications">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <span class="notif-dot" id="notif-dot"></span>
+          </button>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Notification Panel -->
+    <div class="notif-panel" id="notif-panel">
+      <div class="notif-header">
+        <h4>🔔 Notifications</h4>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-xs btn-secondary" onclick="markAllRead()">Mark all read</button>
+          <button class="btn-icon" onclick="closeNotif()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+      </div>
+      <div class="notif-list" id="notif-list"></div>
+    </div>
+
+    <!-- ══════ PAGES ══════ -->
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="deadline-banner" id="dash-banner">
+        <div class="db-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="db-body"><div class="db-title">⚠️ Upcoming Deadlines — Action Required!</div><div class="db-items" id="dash-banner-items"></div></div>
+        <button class="btn-icon" onclick="document.getElementById('dash-banner').classList.remove('show')" style="flex-shrink:0;align-self:flex-start"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="dash-greeting">Good morning 👋</div>
+          <div class="page-subtitle" id="dash-date"></div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ Quick Task</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="dash-grid">
+        <div class="card"><div class="card-title"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>My Productivity Analytics</div><canvas id="userChart" style="max-height: 250px; width: 100%;"></canvas></div>
+        <div class="card"><div class="card-title"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Priority Breakdown</div><div id="pbar-container"></div></div>
+        <div class="card"><div class="card-title"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Recent Tasks</div><div id="recent-tasks"></div></div>
+        <div class="card"><div class="card-title"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Recent Notes</div><div id="recent-notes"></div></div>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="page" id="page-tasks">
+      <div class="deadline-banner" id="tasks-banner" style="margin-bottom:16px">
+        <div class="db-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div>
+        <div class="db-body"><div class="db-title">⚠️ Tasks due within 2 days!</div><div class="db-items" id="tasks-banner-items"></div></div>
+        <button class="btn-icon" onclick="document.getElementById('tasks-banner').classList.remove('show')" style="flex-shrink:0"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="page-header">
+        <div class="page-title">Tasks</div>
+        <div class="page-actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportCalendar()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;margin-right:4px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Sync Calendar</button>
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ New Task</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="search-box"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="task-search" placeholder="Search tasks…" oninput="renderTasks()"/></div>
+        <select class="filter-select" id="task-status-f" onchange="renderTasks()"><option value="all">All Status</option><option value="pending">Pending</option><option value="in_progress">In Progress</option><option value="completed">Completed</option></select>
+        <select class="filter-select" id="task-priority-f" onchange="renderTasks()"><option value="all">All Priority</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+        <select class="filter-select" id="task-category-f" onchange="renderTasks()"><option value="all">All Categories</option><option value="work">Work</option><option value="personal">Personal</option><option value="study">Study</option><option value="health">Health</option><option value="other">Other</option></select>
+        <select class="filter-select" id="task-sort-f" onchange="renderTasks()"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="due">Due Date</option><option value="priority">Priority</option></select>
+      </div>
+      <div id="tasks-list" class="tasks-list"></div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div class="page" id="page-reminders">
+      <div class="page-header">
+        <div class="page-title">📅 Due Date Alerts</div>
+        <div class="page-actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportCalendar()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;margin-right:4px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Sync Calendar</button>
+          <button class="btn btn-sm btn-primary" onclick="renderReminders()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;margin-right:4px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div id="reminders-content"></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="page" id="page-calendar">
+      <div class="page-header">
+        <div class="page-title">📅 Local Calendar</div>
+        <div class="page-actions"><button class="btn btn-primary btn-sm" onclick="openTaskModal()">+ New Task</button></div>
+      </div>
+      <div class="card" style="padding: 10px;">
+        <div id="local-calendar"></div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="page" id="page-notes">
+      <div class="page-header">
+        <div class="page-title">Notes</div>
+        <div class="page-actions">
+          <select class="filter-select" id="note-cat-f" onchange="renderNotes()"><option value="all">All Categories</option><option value="general">General</option><option value="work">Work</option><option value="personal">Personal</option><option value="ideas">Ideas</option></select>
+          <div class="search-box" style="min-width:160px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="note-search" placeholder="Search notes…" oninput="renderNotes()"/></div>
+          <button class="btn btn-primary btn-sm" onclick="openNoteModal()">+ New Note</button>
+        </div>
+      </div>
+      <div id="notes-grid" class="notes-grid"></div>
+    </div>
+
+    <!-- FILES -->
+    <div class="page" id="page-files">
+      <div class="page-header">
+        <div class="page-title">Files</div>
+        <div class="page-actions"><div class="search-box" style="min-width:160px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="file-search" placeholder="Search files…" oninput="renderFiles()"/></div></div>
+      </div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="ev=>{ev.preventDefault();ev.currentTarget.classList.add('drag')}" ondragleave="ev=>ev.currentTarget.classList.remove('drag')" ondrop="handleFileDrop(event)">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+        <p>Drag & drop files here, or <span>click to browse</span></p>
+        <small>PDF, PNG, JPG, GIF, TXT, DOCX, XLSX, CSV · Max 16MB</small>
+        <input type="file" id="file-input" style="display:none" onchange="handleFileUpload(this)"/>
+      </div>
+      <div id="files-list" class="files-list"></div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="page" id="page-contacts">
+      <div class="page-header">
+        <div class="page-title">👥 Contacts & Network</div>
+        <div class="page-actions">
+          <button class="btn btn-primary btn-sm" onclick="openContactModal()">+ New Contact</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="search-box" style="min-width:160px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="contact-search" placeholder="Search contacts…" oninput="renderContacts()"/></div>
+        <select class="filter-select" id="contact-rel-f" onchange="renderContacts()">
+          <option value="all">All Relationships</option>
+          <option value="friend">Friends</option>
+          <option value="family">Family</option>
+          <option value="colleague">Colleagues</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div id="contacts-grid" class="notes-grid"></div>
+    </div>
+
+    <!-- FOCUS TIMER -->
+    <div class="page" id="page-focus">
+      <div class="page-header">
+        <div class="page-title">⏱️ Pomodoro Focus Timer</div>
+      </div>
+      <div class="card" style="max-width:500px; margin:0 auto; text-align:center; padding: 40px 20px;">
+        <h2 style="margin-bottom:10px; font-size: 24px;">Deep Work Session</h2>
+        <p style="color:var(--text2); font-size:14px; margin-bottom: 30px;">Eliminate distractions. Focus on your tasks.</p>
+        
+        <div id="focus-display" style="font-size: 72px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--blue); margin-bottom: 30px; letter-spacing: -2px;">25:00</div>
+        
+        <div style="display:flex; justify-content:center; gap: 15px; margin-bottom: 30px;">
+          <button class="btn btn-primary" id="focus-start-btn" onclick="startFocusTimer()" style="font-size: 16px; padding: 12px 30px; border-radius: 30px;">▶ Start Focus</button>
+          <button class="btn btn-secondary" id="focus-pause-btn" onclick="pauseFocusTimer()" style="font-size: 16px; padding: 12px 30px; border-radius: 30px; display:none;">⏸ Pause</button>
+          <button class="btn btn-danger" onclick="resetFocusTimer()" style="font-size: 16px; padding: 12px 30px; border-radius: 30px;">⏹ Reset</button>
+        </div>
+        
+        <div class="form-group" style="text-align:left;">
+          <label class="form-label">Task I am focusing on:</label>
+          <select id="focus-task-select" class="form-control">
+            <option value="">-- Select a pending task --</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINANCE -->
+    <div class="page" id="page-finance">
+      <div class="page-header">
+        <div class="page-title">💰 Expense & Budget Tracker</div>
+      </div>
+      <div class="dash-grid" style="grid-template-columns: 1fr 2fr;">
+        <div>
+          <div class="card" style="margin-bottom: 20px;">
+            <div class="card-title">Monthly Budget System</div>
+            <div style="display:flex; justify-content:space-between; margin-bottom: 5px; font-size:13px; color:var(--text2);">
+              <span>Budget Usage</span>
+              <span id="budget-text">0 / 0 PKR</span>
+            </div>
+            <div id="budget-pbar-container" style="margin-bottom: 15px;">
+              <div class="pbar-track"><div class="pbar-fill" id="budget-fill" style="width:0%; background:var(--blue)"></div></div>
+            </div>
+            <div class="form-group" style="display:flex; gap:10px;">
+              <input type="number" id="fin-budget-amt" class="form-control" placeholder="Set Budget (PKR)">
+              <button class="btn btn-primary" onclick="setBudget()">Save</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('fin-budget-amt').value=''; setBudget();">Clear</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Add New Expense</div>
+            <div id="fin-alert" class="alert alert-error" style="display:none"></div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <input type="text" id="fin-desc" class="form-control" placeholder="e.g. AWS Hosting">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amount (PKR)</label>
+            <input type="number" id="fin-amt" class="form-control" placeholder="1500" step="0.01">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select id="fin-cat" class="form-control">
+              <option value="software">Software/Hosting</option>
+              <option value="equipment">Equipment</option>
+              <option value="marketing">Marketing</option>
+              <option value="personal">Personal</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="addExpense()">Add Expense</button>
+          
+          <div style="margin-top: 30px;">
+            <div class="card-title">Monthly Breakdown</div>
+            <canvas id="financeChart" style="max-height: 250px; width: 100%;"></canvas>
+          </div>
+        </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-title">Recent Expenses</div>
+          <div style="font-size: 24px; font-weight: bold; margin-bottom: 20px; color: var(--red);">Total: PKR <span id="fin-total">0.00</span></div>
+          <div style="overflow-x:auto;">
+            <table class="adm-table" style="width:100%">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="fin-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANT -->
+    <div class="page" id="page-ai">
+      <div class="page-header">
+        <div><div class="page-title">🤖 AI Assistant</div><div class="page-subtitle" id="ai-provider-sub">Powered by Focusio AI</div></div>
+      </div>
+      <div class="ai-tabs">
+        <button class="ai-tab active" onclick="switchAITab('prioritize')">Task Prioritiser</button>
+        <button class="ai-tab" onclick="switchAITab('summarize')">Note Summariser</button>
+        <button class="ai-tab" onclick="switchAITab('tips')">Productivity Tips</button>
+      </div>
+      <div class="ai-section active" id="ai-prioritize">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Get AI recommendations on the best order to tackle your pending tasks.</p>
+        <button class="btn btn-primary" style="width:auto" onclick="runPrioritize()" id="btn-prioritize"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Analyse My Tasks</button>
+        <button class="btn btn-secondary" style="width:auto; margin-left:10px" onclick="exportCalendar()"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px;margin-right:5px"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Sync Calendar</button>
+        <div class="ai-result" id="res-prioritize"></div>
+        <div class="ai-provider" id="prov-prioritize"></div>
+      </div>
+      <div class="ai-section" id="ai-summarize">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Select a note to get an AI-powered summary.</p>
+        <div class="form-group"><label class="form-label">Select Note</label><select id="sum-note-sel" class="form-control"></select></div>
+        <button class="btn btn-primary" style="width:auto" onclick="runSummarize()" id="btn-summarize"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M4 6h16M4 12h8M4 18h6"/></svg>Summarise Note</button>
+        <div class="ai-result" id="res-summarize"></div>
+        <div class="ai-provider" id="prov-summarize"></div>
+      </div>
+      <div class="ai-section" id="ai-tips">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Get personalised productivity coaching based on your stats.</p>
+        <button class="btn btn-primary" style="width:auto" onclick="runTips()" id="btn-tips"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Get My Tips</button>
+        <div class="ai-result" id="res-tips"></div>
+        <div class="ai-provider" id="prov-tips"></div>
+      </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <div class="page" id="page-chatbot">
+      <div class="page-header">
+        <div class="page-title">💬 AI Chatbot</div>
+        <div class="page-actions"><button class="btn btn-sm btn-secondary" onclick="clearChat()">Clear History</button></div>
+      </div>
+      <div class="chat-wrap">
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="bubble bot">👋 Hi! I'm your <strong>FocusioAI</strong> assistant. Ask me anything about tasks, notes, productivity, or the app!</div>
+        </div>
+        <div class="chat-quick-prompts" style="padding: 10px; display: flex; gap: 8px; overflow-x: auto; border-top: 1px solid var(--border); white-space: nowrap; flex-shrink: 0; background: var(--bg1);">
+          <button class="btn btn-sm btn-secondary" style="border-radius: 20px;" onclick="sendQuickMsg('What are my deadlines?')">⏱ Deadlines</button>
+          <button class="btn btn-sm btn-secondary" style="border-radius: 20px;" onclick="sendQuickMsg('Summarize my notes')">📝 Summarize Notes</button>
+          <button class="btn btn-sm btn-secondary" style="border-radius: 20px;" onclick="sendQuickMsg('Why choose this project uni?')">🎓 FYP Defense</button>
+          <button class="btn btn-sm btn-secondary" style="border-radius: 20px;" onclick="sendQuickMsg('Student how helpful?')">📚 Student Benefits</button>
+        </div>
+        <div class="chat-input-row">
+          <button class="btn-icon" id="mic-btn" onclick="startVoiceChat()" title="Voice Input" style="color:var(--text2)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+          <textarea class="chat-textarea" id="chat-input" placeholder="Type a message… (Enter = send, Shift+Enter = newline)" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+          <button class="btn btn-primary" style="width:auto;padding:10px 16px" onclick="sendMsg()" id="chat-send">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="page" id="page-faq">
+      <div class="page-header"><div class="page-title">Frequently Asked Questions</div></div>
+      <div id="faq-list" style="max-width:740px"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header"><div class="page-title">Settings</div></div>
+      <div style="max-width:560px">
+        <div class="settings-section">
+          <div class="settings-title">👤 Profile</div>
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+              <div class="avatar-wrap" onclick="document.getElementById('av-upload').click()">
+                <div class="u-avatar" id="settings-avatar" style="width:68px;height:68px;font-size:24px">U</div>
+                <div class="avatar-overlay"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+                <input type="file" id="av-upload" accept="image/*" style="display:none" onchange="uploadAvatar(this)"/>
+              </div>
+              <div>
+                <div style="font-size:18px;font-weight:700" id="s-username">Username</div>
+                <div style="font-size:13px;color:var(--text2);margin-top:3px" id="s-email">email</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:2px" id="s-extra"></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="margin-bottom:0"><label class="form-label">First Name</label><input id="s-fn" class="form-control" type="text" placeholder="First name"/></div>
+              <div class="form-group" style="margin-bottom:0"><label class="form-label">Last Name</label><input id="s-ln" class="form-control" type="text" placeholder="Last name"/></div>
+            </div>
+            <div class="form-row" style="margin-top:12px">
+              <div class="form-group" style="margin-bottom:0"><label class="form-label">Phone</label><input id="s-phone" class="form-control" type="tel" placeholder="+92 300…"/></div>
+              <div class="form-group" style="margin-bottom:0"><label class="form-label">Date of Birth</label><input id="s-dob" class="form-control" type="date"/></div>
+            </div>
+            <div class="form-row" style="margin-top:12px">
+              <div class="form-group" style="margin-bottom:0"><label class="form-label">Gender</label><select id="s-gender" class="form-control"><option value="">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+              <div class="form-group" style="margin-bottom:0"><label class="form-label">Occupation</label><input id="s-occ" class="form-control" type="text" placeholder="Developer…"/></div>
+            </div>
+            <div class="form-group" style="margin-top:12px"><label class="form-label">Address / City</label><input id="s-addr" class="form-control" type="text" placeholder="City, Country"/></div>
+            <div id="profile-alert" class="alert" style="margin-top:12px"></div>
+            <button class="btn btn-secondary" style="width:auto;margin-top:4px" onclick="saveProfile()">Save Profile</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-title">🎨 Appearance</div>
+          <div class="card">
+            <div class="toggle-row">
+              <div><div class="toggle-label">Dark Mode</div><div class="toggle-sub">Toggle dark/light theme</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="dark-toggle" onchange="applyTheme(!this.checked)"/><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-title">🔐 Change Password</div>
+          <div class="card">
+            <div id="pw-change-alert" class="alert" style="margin-bottom:12px"></div>
+            <div class="form-group"><label class="form-label">Current Password</label><input id="s-oldpw" type="password" class="form-control" placeholder="Current password"/></div>
+            <div class="form-group"><label class="form-label">New Password</label><input id="s-newpw" type="password" class="form-control" placeholder="New password (min 6)"/></div>
+            <div class="form-group"><label class="form-label">Confirm New Password</label><input id="s-conpw" type="password" class="form-control" placeholder="Confirm new password"/></div>
+            <button class="btn btn-secondary" style="width:auto" onclick="doChangePw()">Update Password</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-title">📄 Export My Data</div>
+          <div class="card">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Download a personal PDF report with all your tasks, notes, and productivity stats.</div>
+            <button class="btn btn-secondary" style="width:auto" onclick="exportUserPDF()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download My PDF Report
+            </button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-title">⚠️ Danger Zone</div>
+          <div class="card" style="border-color:rgba(239,68,68,.25)">
+            <div style="font-size:14px;font-weight:500;margin-bottom:6px">Delete Account</div>
+            <div style="font-size:12px;color:var(--text2);margin-bottom:14px">Permanently delete your account and all data. This cannot be undone.</div>
+            <button class="btn btn-danger btn-sm" onclick="deleteAccount()">Delete My Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="page" id="page-admin">
+      <div class="page-header">
+        <div class="page-title">🛡️ Admin Panel</div>
+        <div class="page-actions">
+          <button class="btn btn-sm btn-secondary" onclick="exportCSV()">⬇ CSV</button>
+          <button class="btn btn-sm btn-success" onclick="exportAdminPDF()">⬇ PDF</button>
+          <button class="btn btn-sm btn-danger" onclick="doAdminLogout()">Admin Logout</button>
+        </div>
+      </div>
+      <div class="admin-tabs">
+        <button class="adm-tab active" onclick="switchAdmTab('overview')">Overview</button>
+        <button class="adm-tab" onclick="switchAdmTab('users')">Users</button>
+        <button class="adm-tab" onclick="switchAdmTab('logs')">Activity Logs</button>
+        <button class="adm-tab" onclick="switchAdmTab('notify')">Send Notification</button>
+        <button class="adm-tab" onclick="switchAdmTab('faqs')">Manage FAQs</button>
+        <button class="adm-tab" onclick="switchAdmTab('security')">Security</button>
+      </div>
+      <div class="adm-section active" id="adm-overview">
+        <div class="summary-grid" id="adm-summary" style="margin-bottom:20px;"></div>
+        <div class="card" style="max-width: 800px;">
+          <div class="card-title">User Registration & Activity Trends</div>
+          <canvas id="adminChart" style="max-height: 300px; width: 100%;"></canvas>
+        </div>
+      </div>
+      <div class="adm-section" id="adm-users">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Email</th><th>Tasks</th><th>Notes</th><th>Google</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="adm-users-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="adm-section" id="adm-logs">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Action</th><th>Detail</th><th>IP</th><th>Time</th></tr></thead>
+            <tbody id="adm-logs-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="adm-section" id="adm-notify" style="max-width:500px">
+        <div class="card">
+          <div class="card-title">Send Notification to User</div>
+          <div id="notify-alert" class="alert"></div>
+          <div class="form-group"><label class="form-label">Target User</label><select class="form-control" id="notify-user"><option value="all">All Users</option></select></div>
+          <div class="form-group"><label class="form-label">Title</label><input id="notify-title" class="form-control" type="text" placeholder="Notification title"/></div>
+          <div class="form-group"><label class="form-label">Message</label><textarea id="notify-msg" class="form-control" rows="3" placeholder="Message…"></textarea></div>
+          <div class="form-group"><label class="form-label">Type</label><select class="form-control" id="notify-type"><option value="info">Info</option><option value="success">Success</option><option value="warning">Warning</option><option value="error">Error</option></select></div>
+          <button class="btn btn-primary" style="width:auto" onclick="adminSendNotif()">Send Notification</button>
+        </div>
+      </div>
+      <div class="adm-section" id="adm-faqs">
+        <div style="margin-bottom:14px"><button class="btn btn-primary btn-sm" onclick="openFaqModal()">+ Add FAQ</button></div>
+        <div id="adm-faq-list"></div>
+      </div>
+      <div class="adm-section" id="adm-security" style="max-width:560px">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-title">🔐 Admin Security Status</div>
+          <div id="sec-status-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔑 Change Admin Password</div>
+          <div id="admin-pw-alert" class="alert" style="margin-bottom:12px"></div>
+          <div class="form-group"><label class="form-label">Current Password</label><input id="adm-old-pw" type="password" class="form-control" placeholder="Current admin password"/></div>
+          <div class="form-group"><label class="form-label">New Password</label><input id="adm-new-pw" type="password" class="form-control" placeholder="New password (min 8)"/></div>
+          <div class="form-group"><label class="form-label">Confirm Password</label><input id="adm-con-pw" type="password" class="form-control" placeholder="Confirm new password"/></div>
+          <button class="btn btn-secondary" style="width:auto" onclick="changeAdminPassword()">Update Admin Password</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-wrap -->
+</div><!-- /app -->
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- Task Modal -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="task-modal-title">New Task</div>
+      <button class="btn-icon" onclick="closeModal('task-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="task-edit-id"/>
+      <div id="task-alert" class="alert alert-error"></div>
+      <div class="form-group"><label class="form-label">Title *</label><input id="t-title" class="form-control" type="text" placeholder="Task title"/></div>
+      <div class="form-group"><label class="form-label">Description</label><textarea id="t-desc" class="form-control" rows="3" placeholder="Optional details…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Priority</label><select id="t-priority" class="form-control"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></div>
+        <div class="form-group"><label class="form-label">Status</label><select id="t-status" class="form-control"><option value="pending">Pending</option><option value="in_progress">In Progress</option><option value="completed">Completed</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Category</label><select id="t-category" class="form-control"><option value="work">Work</option><option value="personal">Personal</option><option value="study">Study</option><option value="health">Health</option><option value="other">Other</option></select></div>
+        <div class="form-group"><label class="form-label">Due Date</label><input id="t-due" class="form-control" type="date" onchange="checkDueWarn(this.value)"/></div>
+      </div>
+      <div id="due-warn" style="font-size:11px;color:var(--yellow);margin-top:-8px;margin-bottom:8px;display:none">⚠️ Within 2 days — you'll get a deadline alert!</div>
+      <div class="form-group"><label class="form-label">Tags (comma separated)</label><input id="t-tags" class="form-control" type="text" placeholder="design, frontend, urgent"/></div>
+      <div class="form-group">
+        <label class="form-label">Assign Collaborators</label>
+        <div class="ac-wrap">
+          <input id="t-assign-search" class="form-control" type="text" placeholder="Search username to assign…" oninput="searchAssign(this.value)" autocomplete="off"/>
+          <div class="ac-list" id="assign-ac"></div>
+        </div>
+        <div class="assignee-chips" id="assignee-chips"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="task-del-btn" style="display:none;margin-right:auto" onclick="deleteTaskConfirm()">Delete</button>
+      <button class="btn btn-secondary" onclick="closeModal('task-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveTask()" id="task-save-btn">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Note Modal -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal" style="width:min(640px,96vw)">
+    <div class="modal-header">
+      <div class="modal-title" id="note-modal-title">New Note</div>
+      <button class="btn-icon" onclick="closeModal('note-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="note-edit-id"/>
+      <div id="note-alert" class="alert alert-error"></div>
+      <div class="form-group"><label class="form-label">Title *</label><input id="n-title" class="form-control" type="text" placeholder="Note title"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Category</label><select id="n-category" class="form-control"><option value="general">General</option><option value="work">Work</option><option value="personal">Personal</option><option value="ideas">Ideas</option></select></div>
+        <div class="form-group"><label class="form-label">Color Label</label><select id="n-color" class="form-control"><option value="#3B82F6">Blue</option><option value="#10B981">Green</option><option value="#F59E0B">Yellow</option><option value="#8B5CF6">Purple</option><option value="#EF4444">Red</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Content</label><textarea id="n-content" class="form-control" rows="9" placeholder="Write your note here…" style="line-height:1.7"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="note-del-btn" style="display:none;margin-right:auto" onclick="deleteNoteConfirm()">Delete</button>
+      <button class="btn btn-secondary" onclick="closeModal('note-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal-overlay" id="contact-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="contact-modal-title">New Contact</div>
+      <button class="btn-icon" onclick="closeModal('contact-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="contact-edit-id"/>
+      <div id="contact-alert" class="alert alert-error"></div>
+      <div class="form-group"><label class="form-label">Full Name *</label><input id="c-name" class="form-control" type="text" placeholder="John Doe"/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Relationship</label><select id="c-rel" class="form-control"><option value="friend">Friend</option><option value="family">Family</option><option value="colleague">Colleague</option><option value="other">Other</option></select></div>
+        <div class="form-group"><label class="form-label">Phone</label><input id="c-phone" class="form-control" type="text" placeholder="+1 234..."/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label><input id="c-email" class="form-control" type="email" placeholder="john@example.com"/></div>
+        <div class="form-group"><label class="form-label">Birthday</label><input id="c-bday" class="form-control" type="date"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Notes / Details</label><textarea id="c-notes" class="form-control" rows="3" placeholder="Additional details..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="contact-del-btn" style="display:none;margin-right:auto" onclick="deleteContactConfirm()">Delete</button>
+      <button class="btn btn-secondary" onclick="closeModal('contact-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveContact()">Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ Modal -->
+<div class="modal-overlay" id="faq-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="faq-modal-title">Add FAQ</div>
+      <button class="btn-icon" onclick="closeModal('faq-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="faq-edit-id"/>
+      <div class="form-group"><label class="form-label">Question</label><input id="faq-q" class="form-control" type="text" placeholder="FAQ question…"/></div>
+      <div class="form-group"><label class="form-label">Answer</label><textarea id="faq-a" class="form-control" rows="4" placeholder="Answer…"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Category</label><select id="faq-cat" class="form-control"><option value="general">General</option><option value="tasks">Tasks</option><option value="ai">AI</option><option value="account">Account</option><option value="files">Files</option></select></div>
+        <div class="form-group"><label class="form-label">Order</label><input id="faq-order" class="form-control" type="number" value="0"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="faq-del-btn" style="display:none;margin-right:auto" onclick="deleteFaqConfirm()">Delete</button>
+      <button class="btn btn-secondary" onclick="closeModal('faq-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveFaq()">Save FAQ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Change User Password Modal -->
+<div class="modal-overlay" id="change-user-pw-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Change User Password</div>
+      <button class="btn-icon" onclick="closeModal('change-user-pw-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cup-user-id"/>
+      <div id="cup-alert" class="alert"></div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Changing password for: <strong id="cup-username"></strong></p>
+      <div class="form-group"><label class="form-label">New Password (min 6 chars)</label><input id="cup-pw" class="form-control" type="password" placeholder="Enter new password"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('change-user-pw-modal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="adminChangeUserPassword()">Set Password</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Terms of Service Modal -->
+<div class="modal-overlay" id="terms-modal">
+  <div class="modal" style="max-width: 600px;">
+    <div class="modal-header">
+      <div class="modal-title">Terms of Service</div>
+      <button class="btn-icon" onclick="closeModal('terms-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" style="max-height: 400px; overflow-y: auto; font-size: 13px; color: var(--text2); line-height: 1.6;">
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">1. Acceptance of Terms</h3>
+      <p>By accessing and using the Focusio application ("Service"), you agree to be bound by these Terms of Service. If you do not agree, please do not use the Service.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">2. User Accounts</h3>
+      <p>You must provide accurate information when creating an account. You are responsible for safeguarding your password and for all activities that occur under your account.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">3. Acceptable Use</h3>
+      <p>You agree not to use the Service for any unlawful purpose, to upload malicious code, or to attempt to gain unauthorized access to our systems. We reserve the right to suspend or terminate accounts that violate these rules.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">4. Intellectual Property</h3>
+      <p>All content, trademarks, and data provided on the Service (excluding your personal user data) are the property of Focusio and its licensors.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">5. Limitation of Liability</h3>
+      <p>Focusio is provided "as is" for university project demonstration purposes. We are not liable for any data loss, damages, or service interruptions.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="width:100%" onclick="closeModal('terms-modal')">I Understand</button>
+    </div>
+  </div>
+</div>
+
+<!-- Calendar Sync Modal -->
+<div class="modal-overlay" id="calendar-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Live Calendar Sync</div>
+      <button class="btn-icon" onclick="closeModal('calendar-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:14px">Copy this link and paste it into Google Calendar (Add calendar -> From URL) or Microsoft Outlook to establish a live two-way read sync with your Focusio tasks!</p>
+      <input type="text" id="cal-sync-url" class="form-control" readonly style="margin-top:10px; cursor:text; background:var(--bg1);" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('calendar-modal')">Close</button>
+      <button class="btn btn-primary" style="width:auto" onclick="copyCalUrl()">Copy Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Privacy Policy Modal -->
+<div class="modal-overlay" id="privacy-modal">
+  <div class="modal" style="max-width: 600px;">
+    <div class="modal-header">
+      <div class="modal-title">Privacy Policy</div>
+      <button class="btn-icon" onclick="closeModal('privacy-modal')"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" style="max-height: 400px; overflow-y: auto; font-size: 13px; color: var(--text2); line-height: 1.6;">
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">1. Information We Collect</h3>
+      <p>We collect information you provide directly to us, such as your name, email address, phone number, and any tasks or notes you create within the application. We may also collect standard log data such as your IP address.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">2. How We Use Your Information</h3>
+      <p>We use your information to operate, maintain, and provide the features of the Service. We also use your information to send you OTP verifications, password resets, and notifications regarding your tasks.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">3. Data Security</h3>
+      <p>We implement commercially reasonable technical safeguards, including password hashing and secure sessions, to protect your data. However, no security system is impenetrable, and we cannot guarantee the absolute security of your data.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">4. Third-Party Services</h3>
+      <p>Our service integrates with third-party APIs (Google OAuth, OpenAI, HuggingFace). These services may collect information as dictated by their own privacy policies.</p>
+      <br>
+      <h3 style="color: var(--text1); margin-bottom: 10px; font-size: 15px;">5. Your Rights</h3>
+      <p>You have the right to access, update, or delete your account information at any time. If you wish to have your data completely removed, please contact the administrator.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="width:100%" onclick="closeModal('privacy-modal')">I Understand</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ JAVASCRIPT ════════ -->
+<script src="static/main.js"></script>
+</body>
+</html>

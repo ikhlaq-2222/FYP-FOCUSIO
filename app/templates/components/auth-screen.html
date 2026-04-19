@@ -1,0 +1,195 @@
+<div id="auth-screen">
+  <div class="auth-mesh"></div>
+  <div class="auth-grid"></div>
+  <div class="auth-card">
+    <div class="auth-top">
+      <div class="auth-logo">
+        <span class="auth-logo-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+        Focusio
+      </div>
+      <div class="auth-tag">AI-powered productivity for modern teams</div>
+    </div>
+    <div class="auth-body">
+      <div id="auth-main">
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="authTab('login')">Sign In</button>
+          <button class="auth-tab" onclick="authTab('register')">Register</button>
+        </div>
+        <div id="main-alert" class="alert alert-error"></div>
+        <div id="main-success" class="alert alert-success"></div>
+        <!-- LOGIN -->
+        <div id="login-form">
+          <div class="form-group">
+            <label class="form-label">Username or Email</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <input id="li-user" class="form-control has-icon" type="text" placeholder="Your username or email" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pw-wrap">
+              <input id="li-pw" class="form-control" type="password" placeholder="Your password" style="padding-right:42px" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+              <button class="pw-toggle" type="button" onclick="togglePw('li-pw',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="login-btn" onclick="doLogin()" style="margin-top:4px">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Sign In
+          </button>
+          <div class="auth-divider">or continue with</div>
+          <button class="btn-google" onclick="triggerGoogleLogin()">
+            <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+          <div class="auth-footer">
+            <a href="#" onclick="showForgot()">Forgot password?</a> &nbsp;·&nbsp;
+            <a href="#" onclick="showAdminLogin()">Admin login</a>
+          </div>
+        </div>
+        <!-- REGISTER -->
+        <div id="register-form" style="display:none">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input id="rg-fn" class="form-control" type="text" placeholder="John"/></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input id="rg-ln" class="form-control" type="text" placeholder="Doe"/></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username *</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <input id="rg-user" class="form-control has-icon" type="text" placeholder="Choose a username" oninput="checkUname(this.value)"/>
+            </div>
+            <div id="uname-status" class="uname-status"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address *</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <input id="rg-email" class="form-control has-icon" type="email" placeholder="your@email.com"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Phone *</label><input id="rg-phone" class="form-control" type="tel" placeholder="+92 300 0000000"/></div>
+            <div class="form-group"><label class="form-label">Date of Birth</label><input id="rg-dob" class="form-control" type="date"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Gender</label>
+              <select id="rg-gender" class="form-control"><option value="">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Occupation</label><input id="rg-occ" class="form-control" type="text" placeholder="Student / Developer…"/></div>
+          </div>
+          <div class="form-group"><label class="form-label">Address / City</label><input id="rg-addr" class="form-control" type="text" placeholder="City, Country"/></div>
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <div class="pw-wrap">
+              <input id="rg-pw" class="form-control" type="password" placeholder="Min 6 characters" style="padding-right:42px" oninput="checkStrength(this.value)"/>
+              <button class="pw-toggle" type="button" onclick="togglePw('rg-pw',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div id="pw-strength-bar" class="pw-strength"><div class="pw-bar"><div class="pw-fill" id="pw-fill"></div></div><div class="pw-label" id="pw-label"></div></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <div class="pw-wrap">
+              <input id="rg-cpw" class="form-control" type="password" placeholder="Repeat password" style="padding-right:42px"/>
+              <button class="pw-toggle" type="button" onclick="togglePw('rg-cpw',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <label class="terms-row"><input type="checkbox" id="rg-terms"/><span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span></label>
+          <button class="btn btn-primary" id="register-btn" onclick="doRegister()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            Create Account
+          </button>
+          <div class="auth-footer"><a href="#" onclick="authTab('login')">Already have an account? Sign in →</a></div>
+        </div>
+      </div>
+      <!-- OTP VERIFICATION -->
+      <div id="otp-form" style="display:none">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-family:var(--f1);font-size:18px;font-weight:700">Verify Your Account</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">We've sent a 6-digit code to your email and phone.</div>
+        </div>
+        <div id="otp-alert" class="alert"></div>
+        <div class="form-group">
+          <label class="form-label">Email OTP</label>
+                    <div class="otp-input-group" id="otp-email-group">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+          </div>
+          <button class="btn btn-sm btn-secondary" id="btn-verify-email" onclick="verifyOTP('email')" style="margin-top:8px; width: 100%;">Verify Email</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone OTP</label>
+                    <div class="otp-input-group" id="otp-phone-group">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+            <input type="text" class="otp-box" maxlength="1" oninput="moveToNext(this, event)" onkeydown="handleBackspace(this, event)" onpaste="handlePaste(this, event)">
+          </div>
+          <button class="btn btn-sm btn-secondary" id="btn-verify-phone" onclick="verifyOTP('phone')" style="margin-top:8px; width: 100%;">Verify Phone</button>
+        </div>
+        <div class="auth-footer" style="display: flex; justify-content: space-between;">
+          <a href="#" onclick="resendOTP('email')">Resend Email OTP</a>
+          <a href="#" onclick="resendOTP('phone')">Resend Phone OTP</a>
+        </div>
+        <div class="auth-footer" style="margin-top:10px; text-align: center;">
+          <a href="#" onclick="showLogin()">← Back to sign in</a>
+        </div>
+      </div>
+      <!-- FORGOT PASSWORD -->
+      <div id="forgot-form" style="display:none">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="width:54px;height:54px;background:var(--yellow-g);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:24px;height:24px;stroke:var(--yellow)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+          <div style="font-family:var(--f1);font-size:18px;font-weight:700">Forgot Password?</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">Enter your username and email to get a reset token</div>
+        </div>
+        <div id="forgot-alert" class="alert"></div>
+        <div class="form-group"><label class="form-label">Username</label><input id="fp-user" class="form-control" type="text" placeholder="Your username"/></div>
+        <div class="form-group"><label class="form-label">Email</label><input id="fp-email" class="form-control" type="email" placeholder="your@email.com"/></div>
+        <button class="btn btn-primary" onclick="doForgot()">Generate Reset Token</button>
+        <div id="fp-token-box" style="display:none;margin-top:14px;background:var(--yellow-g);border:1px solid rgba(245,158,11,.3);border-radius:var(--rs);padding:12px">
+          <div style="font-size:11px;color:var(--yellow2);font-weight:700;margin-bottom:6px">⚠️ YOUR RESET TOKEN (save this):</div>
+          <div id="fp-token" style="font-family:var(--f3);font-size:11px;word-break:break-all;color:var(--text)"></div>
+          <button onclick="showReset()" class="btn btn-sm btn-secondary" style="margin-top:8px;width:auto">Use Token →</button>
+        </div>
+        <div class="auth-footer"><a href="#" onclick="showLogin()">← Back to sign in</a></div>
+      </div>
+      <!-- RESET PASSWORD -->
+      <div id="reset-form" style="display:none">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-family:var(--f1);font-size:18px;font-weight:700">Reset Password</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">Enter your token and new password</div>
+        </div>
+        <div id="reset-alert" class="alert"></div>
+        <div class="form-group"><label class="form-label">Reset Token</label><input id="rt-token" class="form-control" type="text" placeholder="Paste token here" style="font-family:var(--f3);font-size:12px"/></div>
+        <div class="form-group"><label class="form-label">New Password</label>
+          <div class="pw-wrap"><input id="rt-pw" class="form-control" type="password" placeholder="New password" style="padding-right:42px"/>
+          <button class="pw-toggle" type="button" onclick="togglePw('rt-pw',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        </div>
+        <button class="btn btn-primary" onclick="doReset()">Reset Password</button>
+        <div class="auth-footer"><a href="#" onclick="showLogin()">← Back to sign in</a></div>
+      </div>
+      <!-- ADMIN LOGIN -->
+      <div id="admin-form" style="display:none">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="width:54px;height:54px;background:var(--purple-g);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:24px;height:24px;stroke:var(--purple)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div style="font-family:var(--f1);font-size:18px;font-weight:700">Admin Access</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px">Restricted — authorised personnel only</div>
+        </div>
+        <div id="admin-alert" class="alert alert-error"></div>
+        <div class="form-group"><label class="form-label">Admin Username</label><input id="adm-user" class="form-control" type="text" value="admin"/></div>
+        <div class="form-group"><label class="form-label">Admin Password</label>
+          <div class="pw-wrap"><input id="adm-pw" class="form-control" type="password" placeholder="Admin password" style="padding-right:42px" onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+          <button class="pw-toggle" type="button" onclick="togglePw('adm-pw',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        </div>
+        <button class="btn btn-primary" onclick="doAdminLogin()">Admin Sign In</button>
+        <div class="auth-footer"><a href="#" onclick="showLogin()">← Back to user login</a></div>
+      </div>
+    </div>
+  </div>
+</div>
