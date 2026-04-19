@@ -5,3 +5,5 @@ Werkzeug>=3.0.1
 reportlab>=4.0.0
 Flask-Mail>=0.9.1
 twilio>=8.0.0
+gunicorn 
+gunicorn 
